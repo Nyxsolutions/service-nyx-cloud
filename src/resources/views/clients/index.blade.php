@@ -1,0 +1,76 @@
+@extends('layouts.app')
+
+@section('title', 'Clienti')
+
+@section('content')
+    <div class="page-heading">
+        <div><p class="eyebrow">CONTROLLO ANNUALE</p><h1>Clienti con servizi</h1><p class="muted">Qui compaiono solo clienti con almeno un servizio attivo.</p></div>
+        <div class="heading-actions">
+            <form class="year-select" method="get">
+                <label for="year">Anno fattura</label>
+                <div class="year-control"><input id="year" name="year" type="number" value="{{ $year }}"><button class="button button-secondary">Vai</button></div>
+            </form>
+        </div>
+    </div>
+
+    <section class="summary-grid">
+        <a class="summary-card {{ $status === '' ? 'selected' : '' }}" href="{{ route('clients.index', ['year' => $year]) }}"><span>Tutti i clienti</span><strong>{{ $counts['total'] }}</strong></a>
+        <a class="summary-card {{ $status === 'pending' ? 'selected' : '' }}" href="{{ route('clients.index', ['year' => $year, 'billing' => 'pending']) }}"><span>Da fatturare nel {{ $year }}</span><strong>{{ $counts['pending'] }}</strong></a>
+        <a class="summary-card {{ $status === 'invoiced' ? 'selected' : '' }}" href="{{ route('clients.index', ['year' => $year, 'billing' => 'invoiced']) }}"><span>Fatturati nel {{ $year }}</span><strong>{{ $counts['invoiced'] }}</strong></a>
+    </section>
+
+    <form class="searchbar" method="get">
+        <input type="hidden" name="year" value="{{ $year }}"><input type="hidden" name="billing" value="{{ $status }}">
+        <input name="q" value="{{ $search }}" placeholder="Cerca ragione sociale, codice o partita IVA">
+        <div class="search-actions">
+            <button class="button">Cerca cliente</button>
+            <a class="button button-accent" href="{{ route('services.create') }}">＋ Nuovo servizio</a>
+        </div>
+    </form>
+
+    <section class="panel">
+        <div class="panel-heading"><h2>Elenco clienti</h2><span class="muted">{{ $clients->total() }} risultati</span></div>
+        <div class="table-wrap"><table><thead><tr><th>Cliente</th><th>Codice</th><th>Servizi attivi</th><th>Fatturazione {{ $year }}</th><th></th></tr></thead><tbody>
+            @forelse ($clients as $client)
+                @php($cycle = $client->billingCycles->first())
+                <tr>
+                    <td><a class="client-link" href="{{ route('clients.show', $client) }}">{{ mb_convert_case($client->name, MB_CASE_TITLE, 'UTF-8') }}</a><small>{{ $client->vat_number ?: 'P. IVA non indicata' }}</small></td>
+                    <td>{{ $client->accounting_code ?: '—' }}</td>
+                    <td><span class="count-pill">{{ $client->active_services_count }}</span></td>
+                    <td>@if ($cycle)<span class="status status-done">Fattura emessa</span><small>{{ $cycle->period_starts_at->format('d/m/Y') }} – {{ $cycle->period_ends_at->format('d/m/Y') }}</small>@else<span class="status status-pending">Da fatturare</span>@endif</td>
+                    <td><a class="text-link" href="{{ route('clients.show', $client) }}">Apri →</a></td>
+                </tr>
+            @empty
+                <tr><td colspan="5" class="empty">Nessun cliente con servizi associati. <a class="text-link" href="{{ route('services.unassigned') }}">Associa i servizi importati</a></td></tr>
+            @endforelse
+        </tbody></table></div>
+        @if ($clients->hasPages())
+            <nav class="association-pagination" aria-label="Paginazione clienti">
+                <p class="association-pagination-summary">
+                    Risultati <strong>{{ $clients->firstItem() }}–{{ $clients->lastItem() }}</strong> di <strong>{{ $clients->total() }}</strong>
+                </p>
+                <div class="association-pagination-links">
+                    @if ($clients->onFirstPage())
+                        <span class="is-disabled" aria-disabled="true">Precedente</span>
+                    @else
+                        <a href="{{ $clients->previousPageUrl() }}" rel="prev">Precedente</a>
+                    @endif
+
+                    @foreach ($clients->getUrlRange(max(1, $clients->currentPage() - 2), min($clients->lastPage(), $clients->currentPage() + 2)) as $page => $url)
+                        @if ($page === $clients->currentPage())
+                            <span class="is-current" aria-current="page">{{ $page }}</span>
+                        @else
+                            <a href="{{ $url }}">{{ $page }}</a>
+                        @endif
+                    @endforeach
+
+                    @if ($clients->hasMorePages())
+                        <a href="{{ $clients->nextPageUrl() }}" rel="next">Successiva</a>
+                    @else
+                        <span class="is-disabled" aria-disabled="true">Successiva</span>
+                    @endif
+                </div>
+            </nav>
+        @endif
+    </section>
+@endsection
