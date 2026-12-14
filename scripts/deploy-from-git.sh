@@ -81,10 +81,9 @@ fi
 
 if [[ "$RUN_NPM_BUILD" == "1" ]]; then
     if [[ -d "$HOME/.nodenv" ]]; then
-        export PATH="$HOME/.nodenv/bin:$PATH"
-        eval "$(nodenv init -)"
-        nodenv shell "$NODE_VERSION"
-        nodenv rehash
+        NODE_BIN_DIR="$HOME/.nodenv/versions/$NODE_VERSION/bin"
+        [[ -x "$NODE_BIN_DIR/node" && -x "$NODE_BIN_DIR/npm" ]] || fail "Node $NODE_VERSION non trovato in $NODE_BIN_DIR."
+        export PATH="$NODE_BIN_DIR:$PATH"
     fi
     echo "==> Node $(node -v) · build frontend"
     npm ci
