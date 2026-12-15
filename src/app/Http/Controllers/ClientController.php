@@ -31,7 +31,12 @@ class ClientController extends Controller
             ->when($search !== '', fn ($query) => $query->where(function ($query) use ($search) {
                 $query->where('name', 'like', "%{$search}%")
                     ->orWhere('accounting_code', 'like', "%{$search}%")
-                    ->orWhere('vat_number', 'like', "%{$search}%");
+                    ->orWhere('vat_number', 'like', "%{$search}%")
+                    ->orWhereHas('services', fn ($services) => $services->where('is_active', true)
+                        ->where(fn ($fields) => $fields->where('domain', 'like', "%{$search}%")
+                            ->orWhere('account_email', 'like', "%{$search}%")))
+                    ->orWhereHas('hostingAccounts', fn ($hosting) => $hosting->where('status', 'active')
+                        ->where('domain', 'like', "%{$search}%"));
             }))
             ->when($status === 'invoiced', fn ($query) => $query->whereHas('billingCycles', fn ($cycle) => $cycle->whereYear('invoiced_at', $year)))
             ->when($status === 'pending', fn ($query) => $query->whereDoesntHave('billingCycles', fn ($cycle) => $cycle->whereYear('invoiced_at', $year)))

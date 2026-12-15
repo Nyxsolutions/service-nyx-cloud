@@ -28,4 +28,20 @@ class ClientInventoryIndexTest extends TestCase
         $this->get(route('clients.index'))
             ->assertOk()->assertSee('Solo Hosting')->assertSee('Solo Manuale')->assertDontSee('Solo Archivio');
     }
+
+    public function test_clients_can_be_searched_by_active_hosting_domain_or_service_email(): void
+    {
+        $hostingClient = Client::create(['name' => 'Cliente Hosting']);
+        $mailClient = Client::create(['name' => 'Cliente Mail']);
+        HostingAccount::create(['client_id' => $hostingClient->id, 'domain' => 'example.test', 'status' => 'active']);
+        ServiceRecord::create([
+            'client_id' => $mailClient->id, 'source' => 'manual', 'service_name' => 'PEC',
+            'account_email' => 'info@another.test', 'is_active' => true,
+        ]);
+
+        $this->get(route('clients.index', ['q' => 'example.test']))
+            ->assertOk()->assertSee('Cliente Hosting')->assertDontSee('Cliente Mail');
+        $this->get(route('clients.index', ['q' => 'another.test']))
+            ->assertOk()->assertSee('Cliente Mail')->assertDontSee('Cliente Hosting');
+    }
 }

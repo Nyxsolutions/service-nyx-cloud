@@ -21,7 +21,7 @@
 
     <form class="searchbar" method="get">
         <input type="hidden" name="year" value="{{ $year }}"><input type="hidden" name="billing" value="{{ $status }}">
-        <input name="q" value="{{ $search }}" placeholder="Cerca ragione sociale, codice o partita IVA">
+        <input name="q" value="{{ $search }}" placeholder="Cerca cliente, codice, partita IVA, dominio o casella">
         <div class="search-actions">
             <button class="button">Cerca cliente</button>
             <a class="button button-accent" href="{{ route('services.create') }}">＋ Nuovo servizio</a>

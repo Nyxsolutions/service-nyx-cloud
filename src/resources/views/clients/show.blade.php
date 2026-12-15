@@ -9,7 +9,7 @@
         <div class="client-contact">{{ $client->email ?: '' }}<br>{{ $client->phone ?: '' }}</div>
     </div>
 
-    <div class="summary-action"><a class="button" href="{{ route('clients.summary', $client) }}" target="_blank" rel="noopener">Prepara riepilogo per il cliente</a><span>Apri, stampa o salva in PDF e invialo dalla tua email.</span></div>
+    <div class="summary-action"><a class="button" href="{{ route('clients.summary', $client) }}" target="_blank" rel="noopener">Prepara riepilogo per il cliente</a></div>
 
     @php
         $inventoryCount = $client->services->count() + $client->hostingAccounts->count();
