@@ -36,7 +36,7 @@
                 <tr>
                     <td><a class="client-link" href="{{ route('clients.show', $client) }}">{{ mb_convert_case($client->name, MB_CASE_TITLE, 'UTF-8') }}</a><small>{{ $client->vat_number ?: 'P. IVA non indicata' }}</small></td>
                     <td>{{ $client->accounting_code ?: '—' }}</td>
-                    <td><span class="count-pill">{{ $client->active_services_count }}</span></td>
+                    <td><span class="count-pill">{{ $client->active_services_count + $client->active_hosting_count }}</span></td>
                     <td>@if ($cycle)<span class="status status-done">Fattura emessa</span><small>{{ $cycle->period_starts_at->format('d/m/Y') }} – {{ $cycle->period_ends_at->format('d/m/Y') }}</small>@else<span class="status status-pending">Da fatturare</span>@endif</td>
                     <td><a class="text-link" href="{{ route('clients.show', $client) }}">Apri →</a></td>
                 </tr>

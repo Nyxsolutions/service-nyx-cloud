@@ -17,10 +17,16 @@ class ClientController extends Controller
         $year = (int) $request->input('year', now()->year);
         $status = $request->string('billing')->toString();
         $search = trim($request->string('q')->toString());
-        $activeClients = Client::query()->whereHas('services', fn ($query) => $query->where('is_active', true));
+        $activeClients = Client::query()->where(function ($query) {
+            $query->whereHas('services', fn ($services) => $services->where('is_active', true))
+                ->orWhereHas('hostingAccounts', fn ($hosting) => $hosting->where('status', 'active'));
+        });
 
         $clients = (clone $activeClients)
-            ->withCount(['services as active_services_count' => fn ($query) => $query->where('is_active', true)])
+            ->withCount([
+                'services as active_services_count' => fn ($query) => $query->where('is_active', true),
+                'hostingAccounts as active_hosting_count' => fn ($query) => $query->where('status', 'active'),
+            ])
             ->with(['billingCycles' => fn ($query) => $query->whereYear('invoiced_at', $year)->latest('invoiced_at')])
             ->when($search !== '', fn ($query) => $query->where(function ($query) use ($search) {
                 $query->where('name', 'like', "%{$search}%")
@@ -35,7 +41,7 @@ class ClientController extends Controller
 
         $counts = [
             'total' => (clone $activeClients)->count(),
-            'invoiced' => BillingCycle::whereYear('invoiced_at', $year)->whereHas('client.services', fn ($query) => $query->where('is_active', true))->distinct('client_id')->count('client_id'),
+            'invoiced' => (clone $activeClients)->whereHas('billingCycles', fn ($cycle) => $cycle->whereYear('invoiced_at', $year))->count(),
             'pending' => max((clone $activeClients)->whereDoesntHave('billingCycles', fn ($cycle) => $cycle->whereYear('invoiced_at', $year))->count(), 0),
         ];
 
