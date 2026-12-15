@@ -1,12 +1,19 @@
 <?php
 
 use App\Http\Controllers\ClientController;
+use App\Http\Controllers\InternalLoginController;
+use App\Http\Middleware\RequireInternalLogin;
 use App\Http\Controllers\ImportController;
 use App\Http\Controllers\ServiceAssociationController;
 use App\Http\Controllers\ServiceCatalogController;
 use App\Http\Controllers\HostingController;
 use Illuminate\Support\Facades\Route;
 
+Route::get('/login', [InternalLoginController::class, 'show'])->name('login');
+Route::post('/login', [InternalLoginController::class, 'store'])->middleware('throttle:5,1')->name('login.store');
+Route::post('/logout', [InternalLoginController::class, 'destroy'])->middleware(RequireInternalLogin::class)->name('logout');
+
+Route::middleware(RequireInternalLogin::class)->group(function () {
 Route::redirect('/', '/clienti');
 Route::get('/clienti', [ClientController::class, 'index'])->name('clients.index');
 Route::get('/clienti/{client}', [ClientController::class, 'show'])->name('clients.show');
@@ -31,3 +38,4 @@ Route::post('/hosting/server', [HostingController::class, 'storeServer'])->name(
 Route::patch('/hosting/server/{server}', [HostingController::class, 'updateServer'])->name('hosting.servers.update');
 Route::patch('/hosting/{hostingAccount}/cliente', [HostingController::class, 'assignClient'])->name('hosting.client.update');
 Route::post('/hosting/sincronizza', [HostingController::class, 'sync'])->name('hosting.sync');
+});

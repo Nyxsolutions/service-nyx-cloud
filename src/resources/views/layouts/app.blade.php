@@ -18,6 +18,9 @@
             <a href="{{ route('services.unassigned') }}">Da associare</a>
             <a href="{{ route('service-catalog.index') }}">Catalogo servizi</a>
             <a href="{{ route('imports.index') }}">Importazioni</a>
+            @if(session('internal_authenticated'))
+                <form method="post" action="{{ route('logout') }}">@csrf<button class="button button-secondary" type="submit">Esci</button></form>
+            @endif
         </nav>
     </header>
     <main class="page-shell">

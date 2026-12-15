@@ -19,6 +19,12 @@ git clone git@github.com:Nyxsolutions/service-nyx-cloud.git repo
 
 Impostare il document root del dominio su `app/public`. Il percorso live può essere cambiato con `DEPLOY_APP_DIR`, ma il valore predefinito è `../app` rispetto alla cartella `repo`.
 
+## Login interno
+
+Prima del primo deploy con login genera l'hash in locale con `php artisan internal:password-hash` nel container app. La password viene richiesta senza mostrarla. Configura l'hash sul VPS prima di eseguire il deploy.
+
+Nel `.env` di produzione imposta `INTERNAL_PASSWORD_HASH` con l'hash tra **apici singoli** (per preservare i caratteri `$`) e `SESSION_DRIVER=file`. Non inserire la password in chiaro nel file. Non sono necessarie migrazioni. Dopo il deploy verifica login e logout da un IP autorizzato.
+
 ## Restrizione IP
 
 L'applicazione è autorizzata solo da questi IP:

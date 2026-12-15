@@ -25,6 +25,8 @@ APP_DIR="$(cd "$APP_DIR" && pwd)"
 [[ -f "$APP_DIR/artisan" ]] || fail "Non trovo artisan in $APP_DIR: interrompo per evitare di sincronizzare la cartella sbagliata."
 [[ -f "$APP_DIR/.env" ]] || fail "Manca $APP_DIR/.env. Configura prima l'ambiente di produzione."
 grep -Eq '^APP_ENV=(production|"production")$' "$APP_DIR/.env" || fail "Imposta APP_ENV=production nel .env live."
+grep -Eq '^INTERNAL_PASSWORD_HASH=.+$' "$APP_DIR/.env" || fail "Configura INTERNAL_PASSWORD_HASH prima del deploy."
+grep -Eq '^SESSION_DRIVER=file$' "$APP_DIR/.env" || fail "Imposta SESSION_DRIVER=file per evitare sessioni nel database."
 ALLOWED_IPS="$(sed -n 's/^APP_ALLOWED_IPS=//p' "$APP_DIR/.env" | tail -n 1 | tr -d '[:space:]"')"
 case "$ALLOWED_IPS" in
     '79.11.246.125,85.122.226.42'|'85.122.226.42,79.11.246.125') ;;
