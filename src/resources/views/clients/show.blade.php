@@ -16,9 +16,9 @@
     @endphp
     <section class="panel">
         <div class="panel-heading"><div><p class="eyebrow">INVENTARIO COMPLETO</p><h2>Servizi e hosting attivi <span class="count-pill">{{ $inventoryCount }}</span></h2></div></div>
-        <div class="table-wrap"><table><thead><tr><th>Servizio</th><th>Dominio / casella</th><th>Fornitore</th><th>Riferimento fonte</th><th>Scadenza</th><th>Sposta a</th></tr></thead><tbody>
+        <div class="table-wrap"><table><thead><tr><th>Servizio</th><th>Dominio / casella</th><th>Fornitore</th><th>Riferimento fonte</th><th>Scadenza</th><th>Modifica</th><th>Sposta a</th></tr></thead><tbody>
             @if ($inventoryCount === 0)
-                <tr><td colspan="6" class="empty">Non ci sono ancora servizi o hosting attivi associati.</td></tr>
+                <tr><td colspan="7" class="empty">Non ci sono ancora servizi o hosting attivi associati.</td></tr>
             @endif
             @foreach ($client->services as $service)
                 @php
@@ -42,6 +42,7 @@
                     <td>{{ $service->provider ?: '—' }}</td>
                     <td class="external-id">{{ $service->product_code ?: $service->source_external_id ?: '—' }}</td>
                     <td>{{ $service->expires_at?->format('d/m/Y') ?: '—' }}</td>
+                    <td>@if($service->source === 'manual')<a class="button button-secondary" href="{{ route('services.edit', $service) }}">Modifica</a>@else<span class="muted">Importato</span>@endif</td>
                     <td>
                         <form class="service-move-form" method="post" action="{{ route('services.client.reassign', $service) }}" onsubmit="return confirm('Confermi lo spostamento di questo servizio?')">
                             @csrf @method('PATCH')
@@ -62,6 +63,7 @@
                     <td>{{ $hosting->server?->name ?: 'Plesk' }}</td>
                     <td class="external-id">{{ $hosting->plesk_subscription_id ?: 'Plesk #'.$hosting->id }}</td>
                     <td>—</td>
+                    <td><span class="muted">Plesk</span></td>
                     <td>
                         <form class="service-move-form" method="post" action="{{ route('hosting.client.update', $hosting) }}" onsubmit="return confirm('Confermi lo spostamento di questo hosting?')">
                             @csrf @method('PATCH')

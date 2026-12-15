@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ClientController;
+use App\Http\Controllers\ManualServiceController;
 use App\Http\Controllers\InternalLoginController;
 use App\Http\Middleware\RequireInternalLogin;
 use App\Http\Controllers\ImportController;
@@ -23,6 +24,8 @@ Route::post('/clienti/{client}/servizi', [ClientController::class, 'storeManualS
 Route::patch('/clienti/{client}/note', [ClientController::class, 'updateNotes'])->name('clients.notes.update');
 Route::get('/servizi/nuovo', [ClientController::class, 'createService'])->name('services.create');
 Route::post('/servizi', [ClientController::class, 'storeService'])->name('services.store');
+Route::get('/servizi/{serviceRecord}/modifica', [ManualServiceController::class, 'edit'])->name('services.edit');
+Route::patch('/servizi/{serviceRecord}', [ManualServiceController::class, 'update'])->name('services.update');
 Route::get('/catalogo-servizi', [ServiceCatalogController::class, 'index'])->name('service-catalog.index');
 Route::post('/catalogo-servizi', [ServiceCatalogController::class, 'store'])->name('service-catalog.store');
 Route::patch('/catalogo-servizi/{serviceCatalog}', [ServiceCatalogController::class, 'update'])->name('service-catalog.update');
