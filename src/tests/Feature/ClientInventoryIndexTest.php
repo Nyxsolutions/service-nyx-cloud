@@ -83,4 +83,45 @@ class ClientInventoryIndexTest extends TestCase
         $this->assertSame('31/03/2027', $cycle->period_ends_at->format('d/m/Y'));
         $this->assertSame('06/08/2026', $cycle->invoiced_at->format('d/m/Y'));
     }
+
+    public function test_a_billing_cycle_can_be_removed_without_removing_other_cycles(): void
+    {
+        $client = Client::create(['name' => 'Cliente fatturazione']);
+        $wrongCycle = BillingCycle::create([
+            'client_id' => $client->id,
+            'period_starts_at' => '2026-03-31',
+            'period_ends_at' => '2027-03-01',
+            'invoiced_at' => '2026-08-06',
+        ]);
+        $correctCycle = BillingCycle::create([
+            'client_id' => $client->id,
+            'period_starts_at' => '2026-03-31',
+            'period_ends_at' => '2027-03-31',
+            'invoiced_at' => '2026-08-06',
+        ]);
+
+        $this->from(route('clients.show', $client))
+            ->delete(route('clients.billing-cycles.destroy', [$client, $wrongCycle]))
+            ->assertRedirect(route('clients.show', $client));
+
+        $this->assertDatabaseMissing('billing_cycles', ['id' => $wrongCycle->id]);
+        $this->assertDatabaseHas('billing_cycles', ['id' => $correctCycle->id]);
+    }
+
+    public function test_a_client_cannot_remove_another_clients_billing_cycle(): void
+    {
+        $client = Client::create(['name' => 'Cliente uno']);
+        $otherClient = Client::create(['name' => 'Cliente due']);
+        $cycle = BillingCycle::create([
+            'client_id' => $otherClient->id,
+            'period_starts_at' => '2026-03-31',
+            'period_ends_at' => '2027-03-31',
+            'invoiced_at' => '2026-08-06',
+        ]);
+
+        $this->delete(route('clients.billing-cycles.destroy', [$client, $cycle]))
+            ->assertNotFound();
+
+        $this->assertDatabaseHas('billing_cycles', ['id' => $cycle->id]);
+    }
 }

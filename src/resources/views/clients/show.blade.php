@@ -127,7 +127,7 @@
 
     <section class="panel history-panel"><div class="panel-heading"><div><p class="eyebrow">STORICO</p><h2>Periodi fatturati</h2></div></div>
         @forelse ($client->billingCycles as $cycle)
-            <div class="history-row"><span class="status status-done">Fattura emessa {{ $cycle->invoiced_at->format('d/m/Y') }}</span><span>{{ $cycle->period_starts_at->format('d/m/Y') }} – {{ $cycle->period_ends_at->format('d/m/Y') }}</span></div>
+            <div class="history-row"><span class="status status-done">Fattura emessa {{ $cycle->invoiced_at->format('d/m/Y') }}</span><span>{{ $cycle->period_starts_at->format('d/m/Y') }} – {{ $cycle->period_ends_at->format('d/m/Y') }}</span><form method="post" action="{{ route('clients.billing-cycles.destroy', [$client, $cycle]) }}" onsubmit="return confirm('Vuoi rimuovere questa fatturazione dallo storico?')">@csrf @method('DELETE')<button class="history-delete" type="submit">Rimuovi</button></form></div>
         @empty <p class="empty">Nessun periodo fatturato registrato.</p> @endforelse
     </section>
 @endsection

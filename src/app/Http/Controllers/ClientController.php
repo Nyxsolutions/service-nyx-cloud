@@ -103,6 +103,15 @@ class ClientController extends Controller
         return back()->with('success', 'Fattura registrata per il periodo indicato.');
     }
 
+    public function destroyBillingCycle(Client $client, BillingCycle $billingCycle): RedirectResponse
+    {
+        abort_unless($billingCycle->client_id === $client->id, 404);
+
+        $billingCycle->delete();
+
+        return back()->with('success', 'Fatturazione rimossa dallo storico.');
+    }
+
     public function updateNotes(Request $request, Client $client): RedirectResponse
     {
         $data = $request->validate(['notes' => ['nullable', 'string', 'max:5000']]);

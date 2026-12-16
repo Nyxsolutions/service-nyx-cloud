@@ -20,6 +20,7 @@ Route::get('/clienti', [ClientController::class, 'index'])->name('clients.index'
 Route::get('/clienti/{client}', [ClientController::class, 'show'])->name('clients.show');
 Route::get('/clienti/{client}/riepilogo', [ClientController::class, 'summary'])->name('clients.summary');
 Route::post('/clienti/{client}/fatturazioni', [ClientController::class, 'storeBillingCycle'])->name('clients.billing-cycles.store');
+Route::delete('/clienti/{client}/fatturazioni/{billingCycle}', [ClientController::class, 'destroyBillingCycle'])->name('clients.billing-cycles.destroy');
 Route::post('/clienti/{client}/servizi', [ClientController::class, 'storeManualService'])->name('clients.services.store');
 Route::patch('/clienti/{client}/note', [ClientController::class, 'updateNotes'])->name('clients.notes.update');
 Route::get('/servizi/nuovo', [ClientController::class, 'createService'])->name('services.create');
