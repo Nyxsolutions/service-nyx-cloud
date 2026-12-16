@@ -80,3 +80,8 @@ select:not([size]){appearance:none;-webkit-appearance:none;padding-right:40px!im
     .topbar-nav a{padding:12px 10px;border-top:1px solid #ffffff20;border-radius:7px}
     .topbar-nav a:hover,.topbar-nav a:focus-visible{background:#ffffff12;text-decoration:none}
 }
+
+.client-note-indicator{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:1px solid #d5ded5;border-radius:9px;color:#315b4c;background:#f8faf5;transition:background .15s,border-color .15s,transform .15s}
+.client-note-indicator svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.client-note-indicator:hover{background:#e8f1d8;border-color:#b9cda6;transform:translateY(-1px)}
+.client-note-indicator:focus-visible{outline:3px solid #9dbd65;outline-offset:2px}

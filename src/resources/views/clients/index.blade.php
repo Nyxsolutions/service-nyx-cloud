@@ -30,7 +30,7 @@
 
     <section class="panel">
         <div class="panel-heading"><h2>Elenco clienti</h2><span class="muted">{{ $clients->total() }} risultati</span></div>
-        <div class="table-wrap"><table><thead><tr><th>Cliente</th><th>Codice</th><th>Servizi attivi</th><th>Fatturazione {{ $year }}</th><th></th></tr></thead><tbody>
+        <div class="table-wrap"><table><thead><tr><th>Cliente</th><th>Codice</th><th>Servizi attivi</th><th>Fatturazione {{ $year }}</th><th>Nota</th><th></th></tr></thead><tbody>
             @forelse ($clients as $client)
                 @php($cycle = $client->billingCycles->first())
                 <tr>
@@ -38,10 +38,11 @@
                     <td>{{ $client->accounting_code ?: '—' }}</td>
                     <td><span class="count-pill">{{ $client->active_services_count + $client->active_hosting_count }}</span></td>
                     <td>@if ($cycle)<span class="status status-done">Fattura emessa{{ $cycle->invoiced_at ? ' '.$cycle->invoiced_at->format('d/m/Y') : '' }}</span><small @if($cycle->period_starts_at->format('d/m') !== '31/03' || $cycle->period_ends_at->format('d/m') !== '31/03') style="color:#a64238;font-weight:700" @endif>{{ $cycle->period_starts_at->format('d/m/Y') }} – {{ $cycle->period_ends_at->format('d/m/Y') }}</small>@else<span class="status status-pending">Da fatturare</span>@endif</td>
+                    <td>@if (filled($client->notes))<a class="client-note-indicator" href="{{ route('clients.show', $client) }}" aria-label="Apri la scheda di {{ $client->name }}: presente una nota interna" title="{{ $client->notes }}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h6"/></svg></a>@endif</td>
                     <td><a class="text-link" href="{{ route('clients.show', $client) }}">Apri →</a></td>
                 </tr>
             @empty
-                <tr><td colspan="5" class="empty">Nessun cliente con servizi associati. <a class="text-link" href="{{ route('services.unassigned') }}">Associa i servizi importati</a></td></tr>
+                <tr><td colspan="6" class="empty">Nessun cliente con servizi associati. <a class="text-link" href="{{ route('services.unassigned') }}">Associa i servizi importati</a></td></tr>
             @endforelse
         </tbody></table></div>
         @if ($clients->hasPages())

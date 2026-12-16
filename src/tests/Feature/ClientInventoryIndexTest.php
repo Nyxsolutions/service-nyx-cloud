@@ -44,4 +44,25 @@ class ClientInventoryIndexTest extends TestCase
         $this->get(route('clients.index', ['q' => 'another.test']))
             ->assertOk()->assertSee('Cliente Mail')->assertDontSee('Cliente Hosting');
     }
+
+    public function test_note_icon_is_shown_only_for_clients_with_internal_notes(): void
+    {
+        $clientWithNote = Client::create(['name' => 'Cliente con nota', 'notes' => 'Promemoria riservato']);
+        $clientWithoutNote = Client::create(['name' => 'Cliente senza nota']);
+        ServiceRecord::create([
+            'client_id' => $clientWithNote->id, 'source' => 'manual', 'service_name' => 'Hosting',
+            'source_external_id' => 'manual-note-test', 'is_active' => true,
+        ]);
+        ServiceRecord::create([
+            'client_id' => $clientWithoutNote->id, 'source' => 'manual', 'service_name' => 'Hosting',
+            'source_external_id' => 'manual-no-note-test', 'is_active' => true,
+        ]);
+
+        $this->get(route('clients.index'))
+            ->assertOk()
+            ->assertSee('Apri la scheda di Cliente con nota: presente una nota interna')
+            ->assertDontSee('Apri la scheda di Cliente senza nota: presente una nota interna')
+            ->assertSee('title="Promemoria riservato"', false)
+            ->assertDontSee('title=""', false);
+    }
 }
