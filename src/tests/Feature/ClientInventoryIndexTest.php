@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\BillingCycle;
 use App\Models\Client;
 use App\Models\HostingAccount;
 use App\Models\ServiceRecord;
@@ -65,5 +66,21 @@ class ClientInventoryIndexTest extends TestCase
             ->assertSee('data-note="Promemoria riservato"', false)
             ->assertDontSee('data-note=""', false)
             ->assertSee('id="client-note-tooltip"', false);
+    }
+
+    public function test_invoice_date_does_not_change_the_billing_period_dates(): void
+    {
+        $client = Client::create(['name' => 'Cliente fatturazione']);
+
+        $this->post(route('clients.billing-cycles.store', $client), [
+            'period_starts_at' => '2026-03-31',
+            'period_ends_at' => '2027-03-31',
+            'invoiced_at' => '2026-08-06',
+        ])->assertRedirect();
+
+        $cycle = BillingCycle::query()->where('client_id', $client->id)->firstOrFail();
+        $this->assertSame('31/03/2026', $cycle->period_starts_at->format('d/m/Y'));
+        $this->assertSame('31/03/2027', $cycle->period_ends_at->format('d/m/Y'));
+        $this->assertSame('06/08/2026', $cycle->invoiced_at->format('d/m/Y'));
     }
 }

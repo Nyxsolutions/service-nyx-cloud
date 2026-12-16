@@ -86,9 +86,9 @@ class ClientController extends Controller
     public function storeBillingCycle(Request $request, Client $client): RedirectResponse
     {
         $data = $request->validate([
-            'period_starts_at' => ['required', 'date'],
-            'period_ends_at' => ['required', 'date', 'after:period_starts_at'],
-            'invoiced_at' => ['required', 'date'],
+            'period_starts_at' => ['required', 'date_format:Y-m-d'],
+            'period_ends_at' => ['required', 'date_format:Y-m-d', 'after:period_starts_at'],
+            'invoiced_at' => ['required', 'date_format:Y-m-d'],
         ]);
 
         BillingCycle::updateOrCreate(
