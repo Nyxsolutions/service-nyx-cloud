@@ -85,3 +85,6 @@ select:not([size]){appearance:none;-webkit-appearance:none;padding-right:40px!im
 .client-note-indicator svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .client-note-indicator:hover{background:#e8f1d8;border-color:#b9cda6;transform:translateY(-1px)}
 .client-note-indicator:focus-visible{outline:3px solid #9dbd65;outline-offset:2px}
+.note-column{width:68px;min-width:68px;max-width:68px;padding-right:8px;padding-left:8px;text-align:center;white-space:nowrap}
+.client-note-tooltip{position:fixed;z-index:2000;width:max-content;max-width:min(380px,calc(100vw - 24px));max-height:min(55vh,320px);overflow:auto;padding:13px 16px;border:1px solid #49685d;border-radius:11px;background:#173e35;color:#fff;font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 10px 28px #14281e38;pointer-events:none}
+.client-note-tooltip[hidden]{display:none}

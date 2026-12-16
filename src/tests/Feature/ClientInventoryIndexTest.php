@@ -62,7 +62,8 @@ class ClientInventoryIndexTest extends TestCase
             ->assertOk()
             ->assertSee('Apri la scheda di Cliente con nota: presente una nota interna')
             ->assertDontSee('Apri la scheda di Cliente senza nota: presente una nota interna')
-            ->assertSee('title="Promemoria riservato"', false)
-            ->assertDontSee('title=""', false);
+            ->assertSee('data-note="Promemoria riservato"', false)
+            ->assertDontSee('data-note=""', false)
+            ->assertSee('id="client-note-tooltip"', false);
     }
 }
