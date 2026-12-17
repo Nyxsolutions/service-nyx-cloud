@@ -16,7 +16,7 @@
     @endphp
     <section class="panel">
         <div class="panel-heading"><div><p class="eyebrow">INVENTARIO COMPLETO</p><h2>Servizi e hosting attivi <span class="count-pill">{{ $inventoryCount }}</span></h2></div></div>
-        <div class="table-wrap"><table><thead><tr><th>Servizio</th><th>Dominio / casella</th><th>Fornitore</th><th>Riferimento fonte</th><th>Scadenza</th><th>Modifica</th><th>Sposta a</th></tr></thead><tbody>
+        <div class="table-wrap"><table><thead><tr><th>Servizio</th><th>Dominio / casella</th><th>Fornitore</th><th>Riferimento fonte</th><th>Scadenza</th><th>Sposta a</th><th>Azioni</th></tr></thead><tbody>
             @if ($inventoryCount === 0)
                 <tr><td colspan="7" class="empty">Non ci sono ancora servizi o hosting attivi associati.</td></tr>
             @endif
@@ -42,7 +42,6 @@
                     <td>{{ $service->provider ?: '—' }}</td>
                     <td class="external-id">{{ $service->product_code ?: $service->source_external_id ?: '—' }}</td>
                     <td>{{ $service->expires_at?->format('d/m/Y') ?: '—' }}</td>
-                    <td>@if($service->source === 'manual')<div class="manual-service-actions"><a class="button button-secondary" href="{{ route('services.edit', $service) }}">Modifica</a><form method="post" action="{{ route('services.archive', $service) }}" onsubmit="return confirm('Vuoi archiviare questo servizio? Non comparirà più tra i servizi attivi, ma resterà conservato nello storico.')">@csrf @method('PATCH')<button class="button button-archive" type="submit">Archivia</button></form></div>@else<span class="muted">Importato</span>@endif</td>
                     <td>
                         <form class="service-move-form" method="post" action="{{ route('services.client.reassign', $service) }}" onsubmit="return confirm('Confermi lo spostamento di questo servizio?')">
                             @csrf @method('PATCH')
@@ -54,6 +53,7 @@
                             <button class="button button-secondary">Sposta</button>
                         </form>
                     </td>
+                    <td>@if($service->source === 'manual')<div class="manual-service-actions"><a class="button button-secondary service-action-icon" href="{{ route('services.edit', $service) }}" aria-label="Modifica {{ $displayServiceName }}" title="Modifica"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg></a><form method="post" action="{{ route('services.archive', $service) }}" onsubmit="return confirm('Vuoi archiviare questo servizio? Non comparirà più tra quelli attivi, ma resterà conservato nello storico.')">@csrf @method('PATCH')<button class="button button-archive service-action-icon" type="submit" aria-label="Archivia {{ $displayServiceName }}" title="Archivia"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h18v4H3z"/><path d="M5 8v12h14V8M9 12h6"/></svg></button></form></div>@else<span class="muted">Importato</span>@endif</td>
                 </tr>
             @endforeach
             @foreach ($client->hostingAccounts as $hosting)
@@ -63,7 +63,6 @@
                     <td>{{ $hosting->server?->name ?: 'Plesk' }}</td>
                     <td class="external-id">{{ $hosting->plesk_subscription_id ?: 'Plesk #'.$hosting->id }}</td>
                     <td>—</td>
-                    <td><span class="muted">Plesk</span></td>
                     <td>
                         <form class="service-move-form" method="post" action="{{ route('hosting.client.update', $hosting) }}" onsubmit="return confirm('Confermi lo spostamento di questo hosting?')">
                             @csrf @method('PATCH')
@@ -75,6 +74,7 @@
                             <button class="button button-secondary">Sposta</button>
                         </form>
                     </td>
+                    <td><span class="muted">Plesk</span></td>
                 </tr>
             @endforeach
         </tbody></table></div>
