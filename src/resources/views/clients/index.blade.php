@@ -7,6 +7,7 @@
         <div><p class="eyebrow">CONTROLLO ANNUALE</p><h1>Clienti con servizi</h1><p class="muted">Qui compaiono solo clienti con almeno un servizio attivo.</p></div>
         <div class="heading-actions">
             <form class="year-select" method="get">
+                <input type="hidden" name="billing" value="{{ $status }}">
                 <label for="year">Anno fattura</label>
                 <div class="year-control"><input id="year" name="year" type="number" value="{{ $year }}"><button class="button button-secondary">Vai</button></div>
             </form>
@@ -14,9 +15,9 @@
     </div>
 
     <section class="summary-grid">
-        <a class="summary-card {{ $status === '' ? 'selected' : '' }}" href="{{ route('clients.index', ['year' => $year]) }}"><span>Tutti i clienti</span><strong>{{ $counts['total'] }}</strong></a>
-        <a class="summary-card {{ $status === 'pending' ? 'selected' : '' }}" href="{{ route('clients.index', ['year' => $year, 'billing' => 'pending']) }}"><span>Da fatturare nel {{ $year }}</span><strong>{{ $counts['pending'] }}</strong></a>
-        <a class="summary-card {{ $status === 'invoiced' ? 'selected' : '' }}" href="{{ route('clients.index', ['year' => $year, 'billing' => 'invoiced']) }}"><span>Fatturati nel {{ $year }}</span><strong>{{ $counts['invoiced'] }}</strong></a>
+        <div class="summary-card"><span>Tutti i clienti</span><strong>{{ $counts['total'] }}</strong></div>
+        <div class="summary-card"><span>Da fatturare nel {{ $year }}</span><strong>{{ $counts['pending'] }}</strong></div>
+        <div class="summary-card"><span>Fatturati nel {{ $year }}</span><strong>{{ $counts['invoiced'] }}</strong></div>
     </section>
 
     <form class="searchbar" method="get">
@@ -25,6 +26,11 @@
         <div class="search-actions">
             <button class="button">Cerca cliente</button>
             <a class="button button-accent" href="{{ route('services.create') }}">＋ Nuovo servizio</a>
+            <nav class="billing-filters" aria-label="Filtra clienti per fatturazione {{ $year }}">
+                <a class="billing-filter {{ $status === '' ? 'is-active' : '' }}" href="{{ route('clients.index', ['year' => $year, 'q' => $search]) }}" @if($status === '') aria-current="page" @endif>Tutti</a>
+                <a class="billing-filter {{ $status === 'pending' ? 'is-active' : '' }}" href="{{ route('clients.index', ['year' => $year, 'billing' => 'pending', 'q' => $search]) }}" @if($status === 'pending') aria-current="page" @endif>Da fatturare</a>
+                <a class="billing-filter {{ $status === 'invoiced' ? 'is-active' : '' }}" href="{{ route('clients.index', ['year' => $year, 'billing' => 'invoiced', 'q' => $search]) }}" @if($status === 'invoiced') aria-current="page" @endif>Fatturati</a>
+            </nav>
         </div>
     </form>
 
