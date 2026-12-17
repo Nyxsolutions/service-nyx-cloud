@@ -39,4 +39,15 @@ class ManualServiceController extends Controller
 
         return to_route('clients.show', $serviceRecord->client_id)->with('success', 'Servizio aggiornato.');
     }
+
+    public function archive(ServiceRecord $serviceRecord): RedirectResponse
+    {
+        abort_unless($serviceRecord->source === 'manual', 403);
+        abort_unless($serviceRecord->client_id, 404);
+
+        $clientId = $serviceRecord->client_id;
+        $serviceRecord->update(['is_active' => false]);
+
+        return to_route('clients.show', $clientId)->with('success', 'Servizio archiviato e conservato nello storico.');
+    }
 }

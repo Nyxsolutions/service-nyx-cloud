@@ -42,7 +42,7 @@
                     <td>{{ $service->provider ?: '—' }}</td>
                     <td class="external-id">{{ $service->product_code ?: $service->source_external_id ?: '—' }}</td>
                     <td>{{ $service->expires_at?->format('d/m/Y') ?: '—' }}</td>
-                    <td>@if($service->source === 'manual')<a class="button button-secondary" href="{{ route('services.edit', $service) }}">Modifica</a>@else<span class="muted">Importato</span>@endif</td>
+                    <td>@if($service->source === 'manual')<div class="manual-service-actions"><a class="button button-secondary" href="{{ route('services.edit', $service) }}">Modifica</a><form method="post" action="{{ route('services.archive', $service) }}" onsubmit="return confirm('Vuoi archiviare questo servizio? Non comparirà più tra i servizi attivi, ma resterà conservato nello storico.')">@csrf @method('PATCH')<button class="button button-archive" type="submit">Archivia</button></form></div>@else<span class="muted">Importato</span>@endif</td>
                     <td>
                         <form class="service-move-form" method="post" action="{{ route('services.client.reassign', $service) }}" onsubmit="return confirm('Confermi lo spostamento di questo servizio?')">
                             @csrf @method('PATCH')

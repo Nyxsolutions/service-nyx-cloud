@@ -33,4 +33,29 @@ class ManualServiceEditTest extends TestCase
         $this->get(route('services.edit', $service))->assertForbidden();
         $this->patch(route('services.update', $service), [])->assertForbidden();
     }
+
+    public function test_manual_service_can_be_archived_without_deleting_it(): void
+    {
+        $client = Client::create(['name' => 'Cliente']);
+        $service = ServiceRecord::create([
+            'client_id' => $client->id,
+            'source' => 'manual',
+            'source_external_id' => 'manual-duplicate',
+            'is_active' => true,
+        ]);
+
+        $this->patch(route('services.archive', $service))
+            ->assertRedirect(route('clients.show', $client));
+
+        $this->assertDatabaseHas('service_records', ['id' => $service->id, 'is_active' => false]);
+    }
+
+    public function test_imported_service_cannot_be_archived_from_client_card(): void
+    {
+        $service = ServiceRecord::create(['source' => 'aruba', 'source_external_id' => '12345', 'is_active' => true]);
+
+        $this->patch(route('services.archive', $service))->assertForbidden();
+
+        $this->assertDatabaseHas('service_records', ['id' => $service->id, 'is_active' => true]);
+    }
 }

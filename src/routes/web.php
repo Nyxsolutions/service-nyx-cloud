@@ -27,6 +27,7 @@ Route::get('/servizi/nuovo', [ClientController::class, 'createService'])->name('
 Route::post('/servizi', [ClientController::class, 'storeService'])->name('services.store');
 Route::get('/servizi/{serviceRecord}/modifica', [ManualServiceController::class, 'edit'])->name('services.edit');
 Route::patch('/servizi/{serviceRecord}', [ManualServiceController::class, 'update'])->name('services.update');
+Route::patch('/servizi/{serviceRecord}/archivia', [ManualServiceController::class, 'archive'])->name('services.archive');
 Route::get('/catalogo-servizi', [ServiceCatalogController::class, 'index'])->name('service-catalog.index');
 Route::post('/catalogo-servizi', [ServiceCatalogController::class, 'store'])->name('service-catalog.store');
 Route::patch('/catalogo-servizi/{serviceCatalog}', [ServiceCatalogController::class, 'update'])->name('service-catalog.update');
